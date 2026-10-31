@@ -1,0 +1,3 @@
+import {Pool} from 'pg';import fs from 'node:fs';
+if(!process.env.DATABASE_URL)throw Error('Set DATABASE_URL first');
+const p=new Pool({connectionString:process.env.DATABASE_URL});const c=await p.connect();try{await c.query('BEGIN');await c.query('CREATE TABLE IF NOT EXISTS schema_migrations(version text PRIMARY KEY, applied_at timestamptz DEFAULT now())');const r=await c.query("SELECT version FROM schema_migrations WHERE version='001'");if(!r.rowCount){await c.query(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));await c.query("INSERT INTO schema_migrations(version) VALUES('001')")}await c.query('COMMIT');console.log('Schema migration complete')}catch(e){await c.query('ROLLBACK');throw e}finally{c.release();await p.end()}
