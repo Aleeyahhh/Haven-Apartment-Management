@@ -1,3 +1,16 @@
+CREATE TABLE "users" (
+	"id" text PRIMARY KEY NOT NULL,
+	"auth_id" text,
+	"email" text NOT NULL,
+	"name" text NOT NULL,
+	"role" text DEFAULT 'tenant' NOT NULL,
+	"phone" text DEFAULT '' NOT NULL,
+	"active" integer DEFAULT 1 NOT NULL
+);
+
+CREATE UNIQUE INDEX "users_auth_id_unique" ON "users" ("auth_id");
+CREATE UNIQUE INDEX "users_email_unique" ON "users" ("email");
+
 CREATE TABLE "apartments" (
 	"id" text PRIMARY KEY NOT NULL,
 	"unit" text NOT NULL,
@@ -83,19 +96,6 @@ CREATE TABLE "settings" (
 	"bank" text DEFAULT '' NOT NULL,
 	"account" text DEFAULT '' NOT NULL
 );
-
-CREATE TABLE "users" (
-	"id" text PRIMARY KEY NOT NULL,
-	"auth_id" text,
-	"email" text NOT NULL,
-	"name" text NOT NULL,
-	"role" text DEFAULT 'tenant' NOT NULL,
-	"phone" text DEFAULT '' NOT NULL,
-	"active" integer DEFAULT 1 NOT NULL
-);
-
-CREATE UNIQUE INDEX "users_auth_id_unique" ON "users" ("auth_id");
-CREATE UNIQUE INDEX "users_email_unique" ON "users" ("email");
 
 CREATE UNIQUE INDEX one_active_lease_per_unit ON leases(apartment_id) WHERE status='Active';
 
