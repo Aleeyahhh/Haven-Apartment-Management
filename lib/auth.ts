@@ -1,0 +1,8 @@
+import {betterAuth} from 'better-auth';
+import {nextCookies} from 'better-auth/next-js';
+import {getPool} from './database';
+async function sendEmail(to:string,subject:string,text:string){if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)throw Error('Email delivery is not configured');const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.EMAIL_FROM,to,subject,text})});if(!r.ok)throw Error('Email delivery failed')}
+let instance:ReturnType<typeof createAuth>|undefined;
+function createAuth(){return betterAuth({secret:process.env.BETTER_AUTH_SECRET,baseURL:process.env.BETTER_AUTH_URL,database:getPool(),emailVerification:{sendVerificationEmail:async({user,url})=>{await sendEmail(user.email,'Verify your Haven email',`Verify your email: ${url}`)}},emailAndPassword:{enabled:true,requireEmailVerification:true,minPasswordLength:12,sendResetPassword:async({user,url})=>{if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)throw Error('Password recovery email is not configured');const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.EMAIL_FROM,to:user.email,subject:'Reset your Haven password',text:`Reset your password using this link: ${url}`})});if(!r.ok)throw Error('Email delivery failed')}},rateLimit:{enabled:true,storage:'database'},plugins:[nextCookies()]})}
+
+export function getAuth(){if(!process.env.BETTER_AUTH_SECRET)throw Error('BETTER_AUTH_SECRET is not configured');return instance??=createAuth()}
